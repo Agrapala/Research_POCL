@@ -1,0 +1,36 @@
+{
+  "blockchain": {
+    "network": "sepolia",
+    "web3_providers": [
+      "https://sepolia.infura.io/v3/68b2fb49dbda4903b00ba76025d91cd7",
+      "https://rpc.sepolia.org",
+      "https://sepolia.gateway.tenderly.co"
+    ],
+    "contract_address": "0xE3699602114a022D61F93DAFC556896aAca9B732",
+    "contract_abi_path": "contract_abi.json",
+    "erc20_address": "0xA8B6CD0D111CaC94962efE574429C3FF0d6aDaeb",
+    "erc20_abi_path": "erc20_abi.json",
+    "validator_address": "0xf9a263037eCBD4D52A41afe149d163ea9EF9E027",
+    "validator_private_key": "0x7238ccb430a3dba535a4ce0f78821c7445171138465eb07d3510cb54b33cd501",
+    "token_reward_amount": "10000000000000000000",
+    "gas_limit": 900000,
+    "gas_price_multiplier": 1.2
+  },
+  "aggregation": {
+    "node_dirs": [
+      "../nodeA",
+      "../nodeB",
+      "../nodeC",
+      "../nodeD"
+    ],
+    "model_filename": "model_best.h5",
+    "metadata_filename": "metadata.json",
+    "accuracy_threshold": 0.5,
+    "submit_without_rewards": true
+  },
+  "system": {
+    "last_updated": "2025-10-24T12:51:15.908759",
+    "version": "1.0.0",
+    "auto_save": true
+  }
+}

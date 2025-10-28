@@ -1,0 +1,662 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - PoCL Server{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-cog me-2"></i>Server Settings
+        </h1>
+    </div>
+</div>
+
+<!-- Settings Navigation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <ul class="nav nav-tabs" id="settingsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="server-tab" data-bs-toggle="tab" data-bs-target="#server" type="button" role="tab">
+                    <i class="fas fa-server me-2"></i>Server
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="network-tab" data-bs-toggle="tab" data-bs-target="#network" type="button" role="tab">
+                    <i class="fas fa-network-wired me-2"></i>Network
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="aggregation-tab" data-bs-toggle="tab" data-bs-target="#aggregation" type="button" role="tab">
+                    <i class="fas fa-cogs me-2"></i>Aggregation
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab">
+                    <i class="fas fa-shield-alt me-2"></i>Security
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="advanced-tab" data-bs-toggle="tab" data-bs-target="#advanced" type="button" role="tab">
+                    <i class="fas fa-tools me-2"></i>Advanced
+                </button>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Settings Content -->
+<div class="tab-content" id="settingsTabsContent">
+    <!-- Server Settings -->
+    <div class="tab-pane fade show active" id="server" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-server me-2"></i>Server Configuration
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="server-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="server-id" class="form-label">Server ID</label>
+                                        <input type="text" class="form-control" id="server-id" name="server_id" value="pocl-server" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="server-name" class="form-label">Server Name</label>
+                                        <input type="text" class="form-control" id="server-name" name="server_name" value="PoCL Server">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="server-port" class="form-label">Server Port</label>
+                                        <input type="number" class="form-control" id="server-port" name="server_port" value="8000" min="1000" max="65535">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="max-connections" class="form-label">Max Connections</label>
+                                        <input type="number" class="form-control" id="max-connections" name="max_connections" value="10" min="1" max="100">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="connection-timeout" class="form-label">Connection Timeout (seconds)</label>
+                                        <input type="number" class="form-control" id="connection-timeout" name="connection_timeout" value="300" min="60" max="3600">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="log-level" class="form-label">Log Level</label>
+                                        <select class="form-select" id="log-level" name="log_level">
+                                            <option value="debug">Debug</option>
+                                            <option value="info" selected>Info</option>
+                                            <option value="warning">Warning</option>
+                                            <option value="error">Error</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="auto-start" name="auto_start" checked>
+                                    <label class="form-check-label" for="auto-start">
+                                        Auto-start server on boot
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-monitoring" name="enable_monitoring" checked>
+                                    <label class="form-check-label" for="enable-monitoring">
+                                        Enable node monitoring
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Server Settings
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Settings -->
+    <div class="tab-pane fade" id="network" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-network-wired me-2"></i>Network Configuration
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="network-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="bind-address" class="form-label">Bind Address</label>
+                                        <input type="text" class="form-control" id="bind-address" name="bind_address" value="0.0.0.0">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="file-transfer-port" class="form-label">File Transfer Port</label>
+                                        <input type="number" class="form-control" id="file-transfer-port" name="file_transfer_port" value="8001" min="1000" max="65535">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="aggregation-port" class="form-label">Aggregation Port</label>
+                                        <input type="number" class="form-control" id="aggregation-port" name="aggregation_port" value="8002" min="1000" max="65535">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="max-file-size" class="form-label">Max File Size (MB)</label>
+                                        <input type="number" class="form-control" id="max-file-size" name="max_file_size" value="100" min="1" max="1000">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="chunk-size" class="form-label">Chunk Size (KB)</label>
+                                        <input type="number" class="form-control" id="chunk-size" name="chunk_size" value="1024" min="64" max="8192">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="retry-attempts" class="form-label">Retry Attempts</label>
+                                        <input type="number" class="form-control" id="retry-attempts" name="retry_attempts" value="3" min="1" max="10">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-compression" name="enable_compression" checked>
+                                    <label class="form-check-label" for="enable-compression">
+                                        Enable file compression
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-encryption" name="enable_encryption">
+                                    <label class="form-check-label" for="enable-encryption">
+                                        Enable network encryption
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Network Settings
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aggregation Settings -->
+    <div class="tab-pane fade" id="aggregation" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>Aggregation Configuration
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="aggregation-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="aggregation-method" class="form-label">Aggregation Method</label>
+                                        <select class="form-select" id="aggregation-method" name="aggregation_method">
+                                            <option value="fedavg" selected>FedAvg (Federated Averaging)</option>
+                                            <option value="fedprox">FedProx</option>
+                                            <option value="scaffold">SCAFFOLD</option>
+                                            <option value="fednova">FedNova</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="min-nodes" class="form-label">Minimum Nodes Required</label>
+                                        <input type="number" class="form-control" id="min-nodes" name="min_nodes" value="2" min="1" max="10">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="aggregation-rounds" class="form-label">Aggregation Rounds</label>
+                                        <input type="number" class="form-control" id="aggregation-rounds" name="aggregation_rounds" value="10" min="1" max="100">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="global-learning-rate" class="form-label">Global Learning Rate</label>
+                                        <input type="number" class="form-control" id="global-learning-rate" name="global_learning_rate" value="0.01" step="0.001" min="0.001" max="1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="weight-decay" class="form-label">Weight Decay</label>
+                                        <input type="number" class="form-control" id="weight-decay" name="weight_decay" value="0.0001" step="0.0001" min="0" max="0.01">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="node-timeout" class="form-label">Node Timeout (seconds)</label>
+                                        <input type="number" class="form-control" id="node-timeout" name="node_timeout" value="300" min="60" max="3600">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="model-selection" class="form-label">Model Selection Criteria</label>
+                                <select class="form-select" id="model-selection" name="model_selection">
+                                    <option value="latest" selected>Latest Models</option>
+                                    <option value="best">Best Performing Models</option>
+                                    <option value="all">All Available Models</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="validate-models" name="validate_models" checked>
+                                    <label class="form-check-label" for="validate-models">
+                                        Validate models before aggregation
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="save-checkpoints" name="save_checkpoints" checked>
+                                    <label class="form-check-label" for="save-checkpoints">
+                                        Save aggregation checkpoints
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Aggregation Settings
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div class="tab-pane fade" id="security" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>Security Configuration
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="security-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="auth-method" class="form-label">Authentication Method</label>
+                                        <select class="form-select" id="auth-method" name="auth_method">
+                                            <option value="none">None</option>
+                                            <option value="token" selected>Token-based</option>
+                                            <option value="certificate">Certificate-based</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="api-key" class="form-label">API Key</label>
+                                        <input type="password" class="form-control" id="api-key" name="api_key" value="">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="session-timeout" class="form-label">Session Timeout (minutes)</label>
+                                        <input type="number" class="form-control" id="session-timeout" name="session_timeout" value="60" min="5" max="1440">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="allowed-ips" class="form-label">Allowed IP Addresses</label>
+                                        <textarea class="form-control" id="allowed-ips" name="allowed_ips" rows="3" placeholder="192.168.1.0/24&#10;10.0.0.0/8"></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="rate-limit" class="form-label">Rate Limit (requests/minute)</label>
+                                        <input type="number" class="form-control" id="rate-limit" name="rate_limit" value="100" min="10" max="1000">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="max-login-attempts" class="form-label">Max Login Attempts</label>
+                                        <input type="number" class="form-control" id="max-login-attempts" name="max_login_attempts" value="5" min="3" max="20">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-ssl" name="enable_ssl">
+                                    <label class="form-check-label" for="enable-ssl">
+                                        Enable SSL/TLS encryption
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-audit-log" name="enable_audit_log" checked>
+                                    <label class="form-check-label" for="enable-audit-log">
+                                        Enable audit logging
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Security Settings
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Settings -->
+    <div class="tab-pane fade" id="advanced" role="tabpanel">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-tools me-2"></i>Advanced Configuration
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="advanced-settings">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="worker-threads" class="form-label">Worker Threads</label>
+                                        <input type="number" class="form-control" id="worker-threads" name="worker_threads" value="4" min="1" max="16">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="memory-limit" class="form-label">Memory Limit (MB)</label>
+                                        <input type="number" class="form-control" id="memory-limit" name="memory_limit" value="1024" min="256" max="8192">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="cache-size" class="form-label">Cache Size (MB)</label>
+                                        <input type="number" class="form-control" id="cache-size" name="cache_size" value="256" min="64" max="2048">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="backup-interval" class="form-label">Backup Interval (hours)</label>
+                                        <input type="number" class="form-control" id="backup-interval" name="backup_interval" value="24" min="1" max="168">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="cleanup-interval" class="form-label">Cleanup Interval (hours)</label>
+                                        <input type="number" class="form-control" id="cleanup-interval" name="cleanup_interval" value="168" min="1" max="720">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="debug-mode" class="form-label">Debug Mode</label>
+                                        <select class="form-select" id="debug-mode" name="debug_mode">
+                                            <option value="false" selected>Disabled</option>
+                                            <option value="true">Enabled</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="custom-config" class="form-label">Custom Configuration (JSON)</label>
+                                <textarea class="form-control" id="custom-config" name="custom_config" rows="5" placeholder='{"key": "value"}'></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-profiling" name="enable_profiling">
+                                    <label class="form-check-label" for="enable-profiling">
+                                        Enable performance profiling
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="enable-metrics" name="enable_metrics" checked>
+                                    <label class="form-check-label" for="enable-metrics">
+                                        Enable metrics collection
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save Advanced Settings
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-tools me-2"></i>Settings Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-primary w-100" onclick="exportSettings()">
+                            <i class="fas fa-download me-2"></i>Export Settings
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-success w-100" onclick="importSettings()">
+                            <i class="fas fa-upload me-2"></i>Import Settings
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-warning w-100" onclick="resetSettings()">
+                            <i class="fas fa-undo me-2"></i>Reset to Default
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-outline-danger w-100" onclick="restartServer()">
+                            <i class="fas fa-redo me-2"></i>Restart Server
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import Settings Modal -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Import Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="import-form" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="settings-file" class="form-label">Settings File</label>
+                        <input type="file" class="form-control" id="settings-file" name="settings_file" accept=".json" required>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="backup-current" name="backup_current" checked>
+                            <label class="form-check-label" for="backup-current">
+                                Backup current settings before import
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitImport()">Import</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Load current settings on page load
+$(document).ready(function() {
+    loadSettings();
+});
+
+function loadSettings() {
+    $.get('/api/settings', function(data) {
+        if (data.success) {
+            const settings = data.settings;
+            
+            // Server settings
+            $('#server-id').val(settings.server_id || 'pocl-server');
+            $('#server-name').val(settings.server_name || 'PoCL Server');
+            $('#server-port').val(settings.server_port || 8000);
+            $('#max-connections').val(settings.max_connections || 10);
+            $('#connection-timeout').val(settings.connection_timeout || 300);
+            $('#log-level').val(settings.log_level || 'info');
+            $('#auto-start').prop('checked', settings.auto_start !== false);
+            $('#enable-monitoring').prop('checked', settings.enable_monitoring !== false);
+            
+            // Network settings
+            $('#bind-address').val(settings.bind_address || '0.0.0.0');
+            $('#file-transfer-port').val(settings.file_transfer_port || 8001);
+            $('#aggregation-port').val(settings.aggregation_port || 8002);
+            $('#max-file-size').val(settings.max_file_size || 100);
+            $('#chunk-size').val(settings.chunk_size || 1024);
+            $('#retry-attempts').val(settings.retry_attempts || 3);
+            $('#enable-compression').prop('checked', settings.enable_compression !== false);
+            $('#enable-encryption').prop('checked', settings.enable_encryption === true);
+            
+            // Aggregation settings
+            $('#aggregation-method').val(settings.aggregation_method || 'fedavg');
+            $('#min-nodes').val(settings.min_nodes || 2);
+            $('#aggregation-rounds').val(settings.aggregation_rounds || 10);
+            $('#global-learning-rate').val(settings.global_learning_rate || 0.01);
+            $('#weight-decay').val(settings.weight_decay || 0.0001);
+            $('#node-timeout').val(settings.node_timeout || 300);
+            $('#model-selection').val(settings.model_selection || 'latest');
+            $('#validate-models').prop('checked', settings.validate_models !== false);
+            $('#save-checkpoints').prop('checked', settings.save_checkpoints !== false);
+            
+            // Security settings
+            $('#auth-method').val(settings.auth_method || 'token');
+            $('#api-key').val(settings.api_key || '');
+            $('#session-timeout').val(settings.session_timeout || 60);
+            $('#allowed-ips').val(settings.allowed_ips || '');
+            $('#rate-limit').val(settings.rate_limit || 100);
+            $('#max-login-attempts').val(settings.max_login_attempts || 5);
+            $('#enable-ssl').prop('checked', settings.enable_ssl === true);
+            $('#enable-audit-log').prop('checked', settings.enable_audit_log !== false);
+            
+            // Advanced settings
+            $('#worker-threads').val(settings.worker_threads || 4);
+            $('#memory-limit').val(settings.memory_limit || 1024);
+            $('#cache-size').val(settings.cache_size || 256);
+            $('#backup-interval').val(settings.backup_interval || 24);
+            $('#cleanup-interval').val(settings.cleanup_interval || 168);
+            $('#debug-mode').val(settings.debug_mode || 'false');
+            $('#custom-config').val(settings.custom_config || '');
+            $('#enable-profiling').prop('checked', settings.enable_profiling === true);
+            $('#enable-metrics').prop('checked', settings.enable_metrics !== false);
+        }
+    });
+}
+
+// Save settings forms
+$('#server-settings').on('submit', function(e) {
+    e.preventDefault();
+    saveSettings('server', $(this).serialize());
+});
+
+$('#network-settings').on('submit', function(e) {
+    e.preventDefault();
+    saveSettings('network', $(this).serialize());
+});
+
+$('#aggregation-settings').on('submit', function(e) {
+    e.preventDefault();
+    saveSettings('aggregation', $(this).serialize());
+});
+
+$('#security-settings').on('submit', function(e) {
+    e.preventDefault();
+    saveSettings('security', $(this).serialize());
+});
+
+$('#advanced-settings').on('submit', function(e) {
+    e.preventDefault();
+    saveSettings('advanced', $(this).serialize());
+});
+
+function saveSettings(category, formData) {
+    $.post('/api/save_settings', {
+        category: category,
+        settings: formData
+    }, function(data) {
+        if (data.success) {
+            showAlert('success', data.message);
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+}
+
+function exportSettings() {
+    window.open('/api/export_settings', '_blank');
+}
+
+function importSettings() {
+    $('#importModal').modal('show');
+}
+
+function submitImport() {
+    const formData = new FormData($('#import-form')[0]);
+    
+    $.ajax({
+        url: '/api/import_settings',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(data) {
+            if (data.success) {
+                showAlert('success', data.message);
+                $('#importModal').modal('hide');
+                loadSettings();
+            } else {
+                showAlert('danger', data.message);
+            }
+        }
+    });
+}
+
+function resetSettings() {
+    if (confirm('Are you sure you want to reset all settings to default values? This action cannot be undone.')) {
+        $.post('/api/reset_settings', function(data) {
+            if (data.success) {
+                showAlert('success', data.message);
+                loadSettings();
+            } else {
+                showAlert('danger', data.message);
+            }
+        });
+    }
+}
+
+function restartServer() {
+    if (confirm('Are you sure you want to restart the server? This will temporarily interrupt service.')) {
+        $.post('/api/restart_server', function(data) {
+            if (data.success) {
+                showAlert('success', data.message);
+                setTimeout(() => {
+                    location.reload();
+                }, 3000);
+            } else {
+                showAlert('danger', data.message);
+            }
+        });
+    }
+}
+
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('.container-fluid').prepend(alertHtml);
+}
+</script>
+{% endblock %}

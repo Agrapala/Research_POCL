@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}🧠 AI Dashboard - PoCL Neural Network Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex align-items-center mb-4">
+            <div class="me-3">
+                <i class="fas fa-brain fa-3x text-primary"></i>
+            </div>
+            <div>
+                <h1 class="mb-1">
+                    <span class="text-gradient">AI Neural Network Dashboard</span>
+                </h1>
+                <p class="text-muted mb-0">
+                    <i class="fas fa-robot me-1"></i>
+                    Advanced Federated Learning & Neural Network Management Platform
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI System Status Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card neural-network">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase letter-spacing-1 mb-2">
+                            <i class="fas fa-brain me-1"></i>AI System Status
+                        </h6>
+                        <h4 class="mb-0 text-gradient">{{ info.server_id }}</h4>
+                        <small class="text-muted">Neural Network Active</small>
+                    </div>
+                    <div class="status-indicator online"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card neural-network">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase letter-spacing-1 mb-2">
+                            <i class="fas fa-network-wired me-1"></i>Neural Nodes
+                        </h6>
+                        <h4 class="mb-0 text-gradient" id="active-nodes">{{ info.active_nodes }}/{{ info.total_nodes }}</h4>
+                        <small class="text-muted">Connected Neural Networks</small>
+                    </div>
+                    <div class="status-indicator {{ 'online' if info.active_nodes > 0 else 'offline' }}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card neural-network">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase letter-spacing-1 mb-2">
+                            <i class="fas fa-brain me-1"></i>Learning Status
+                        </h6>
+                        <h4 class="mb-0 text-gradient" id="aggregation-status">{{ info.aggregation_status.title() }}</h4>
+                        <small class="text-muted">Neural Learning Process</small>
+                    </div>
+                    <div class="status-indicator {{ 'online' if info.aggregation_status == 'running' else 'warning' if info.aggregation_status == 'idle' else 'offline' }}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card neural-network">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-uppercase letter-spacing-1 mb-2">
+                            <i class="fas fa-share-alt me-1"></i>Model Distribution
+                        </h6>
+                        <h4 class="mb-0 text-gradient" id="distribution-status">{{ info.distributor_status.title() }}</h4>
+                        <small class="text-muted">Neural Model Sync</small>
+                    </div>
+                    <div class="status-indicator {{ 'online' if info.distributor_status == 'running' else 'offline' }}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Server Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-info w-100" onclick="startAggregation()">
+                            <i class="fas fa-cogs me-2"></i>Start Aggregation
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-success w-100" onclick="startDistributor()">
+                            <i class="fas fa-share-alt me-2"></i>Start Distributor
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-primary w-100" onclick="startServer()">
+                            <i class="fas fa-server me-2"></i>Start Server
+                        </button>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-warning w-100" onclick="distributeModel()">
+                            <i class="fas fa-upload me-2"></i>Distribute Model
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Node Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-network-wired me-2"></i>Node Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for node_id, node_info in info.connected_nodes.items() %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card border-{{ 'success' if node_info.status == 'connected' else 'danger' }}">
+                            <div class="card-body text-center">
+                                <h6 class="card-title">{{ node_id }}</h6>
+                                <div class="mb-2">
+                                    <i class="fas fa-circle text-{{ 'success' if node_info.status == 'connected' else 'danger' }} fa-2x"></i>
+                                </div>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        Status: {{ node_info.status.title() }}<br>
+                                        Models: {{ node_info.models_received }}<br>
+                                        {% if node_info.last_seen %}
+                                        Last Seen: {{ node_info.last_seen[:19] }}
+                                        {% endif %}
+                                    </small>
+                                </p>
+                                <button class="btn btn-sm btn-outline-primary" onclick="testNodeConnection('{{ node_id }}')">
+                                    <i class="fas fa-network-wired"></i> Test
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Global Model Files -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-code me-2"></i>Global Model Files
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if info.model_files %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>File Name</th>
+                                    <th>Size</th>
+                                    <th>Modified</th>
+                                    <th>Hash</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in info.model_files %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-file-code me-2"></i>{{ file.name }}
+                                    </td>
+                                    <td>{{ "%.2f"|format(file.size / 1024 / 1024) }} MB</td>
+                                    <td>{{ file.modified[:19] }}</td>
+                                    <td>
+                                        <code class="small">{{ file.hash[:16] }}...</code>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="downloadModel('{{ file.name }}')">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="distributeModel('{{ file.name }}')">
+                                            <i class="fas fa-share-alt"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteModel('{{ file.name }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No global model files found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aggregation Metadata -->
+{% if info.aggregation_metadata %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Aggregation Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Total Models:</strong><br>
+                        <span class="badge bg-info">{{ info.aggregation_metadata.total_models }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Aggregation Method:</strong><br>
+                        <span class="badge bg-primary">{{ info.aggregation_metadata.method }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Global Accuracy:</strong><br>
+                        <span class="badge bg-success">{{ "%.4f"|format(info.aggregation_metadata.global_accuracy) }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Last Aggregation:</strong><br>
+                        <small class="text-muted">{{ info.aggregation_metadata.timestamp[:19] }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- System Information -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Server ID:</strong> {{ info.server_id }}</p>
+                        <p><strong>Current Time:</strong> {{ info.timestamp[:19] }}</p>
+                        <p><strong>Total Nodes:</strong> {{ info.total_nodes }}</p>
+                        <p><strong>Active Nodes:</strong> {{ info.active_nodes }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Aggregation Status:</strong> 
+                            <span class="badge bg-{{ 'success' if info.aggregation_status == 'completed' else 'warning' if info.aggregation_status == 'running' else 'secondary' }}">
+                                {{ info.aggregation_status.title() }}
+                            </span>
+                        </p>
+                        <p><strong>Distributor Status:</strong> 
+                            <span class="badge bg-{{ 'success' if info.distributor_status == 'running' else 'secondary' }}">
+                                {{ info.distributor_status.title() }}
+                            </span>
+                        </p>
+                        <p><strong>Server Status:</strong> 
+                            <span class="badge bg-{{ 'success' if info.server_status == 'running' else 'secondary' }}">
+                                {{ info.server_status.title() }}
+                            </span>
+                        </p>
+                        <p><strong>Model Files:</strong> {{ info.model_files|length }} files</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh dashboard every 5 seconds
+setInterval(function() {
+    updateDashboard();
+}, 5000);
+
+function updateDashboard() {
+    $.get('/api/system_info', function(data) {
+        $('#active-nodes').text(data.active_nodes + '/' + data.total_nodes);
+        $('#aggregation-status').text(data.aggregation_status.charAt(0).toUpperCase() + data.aggregation_status.slice(1));
+        $('#distribution-status').text(data.distributor_status.charAt(0).toUpperCase() + data.distributor_status.slice(1));
+        
+        // Update status indicator
+        const indicator = $('#status-indicator');
+        if (data.server_status === 'running') {
+            indicator.removeClass('text-danger').addClass('text-success');
+            $('#status-text').text('Server Online');
+        } else {
+            indicator.removeClass('text-success').addClass('text-danger');
+            $('#status-text').text('Server Offline');
+        }
+    });
+}
+
+function startAggregation() {
+    $.post('/api/start_aggregation', function(data) {
+        if (data.success) {
+            showAlert('success', data.message);
+            updateDashboard();
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+}
+
+function startDistributor() {
+    $.post('/api/start_distributor', function(data) {
+        if (data.success) {
+            showAlert('success', data.message);
+            updateDashboard();
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+}
+
+function startServer() {
+    $.post('/api/start_server', function(data) {
+        if (data.success) {
+            showAlert('success', data.message);
+            updateDashboard();
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+}
+
+function distributeModel() {
+    $.post('/api/distribute_model', function(data) {
+        if (data.success) {
+            showAlert('success', data.message);
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+}
+
+function testNodeConnection(nodeId) {
+    $.get('/api/test_node_connection/' + nodeId, function(data) {
+        if (data.success) {
+            showAlert(data.connected ? 'success' : 'warning', data.message);
+        } else {
+            showAlert('danger', 'Connection test failed');
+        }
+    });
+}
+
+function downloadModel(filename) {
+    window.open('/api/download_model/' + filename, '_blank');
+}
+
+function deleteModel(filename) {
+    if (confirm('Are you sure you want to delete ' + filename + '?')) {
+        $.ajax({
+            url: '/api/delete_model/' + filename,
+            type: 'DELETE',
+            success: function(data) {
+                if (data.success) {
+                    showAlert('success', data.message);
+                    location.reload();
+                } else {
+                    showAlert('danger', data.message);
+                }
+            }
+        });
+    }
+}
+
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('.container-fluid').prepend(alertHtml);
+}
+</script>
+{% endblock %}

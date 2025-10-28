@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}System Logs - PoCL Server{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-list me-2"></i>System Logs
+        </h1>
+    </div>
+</div>
+
+<!-- Log Controls -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>Log Controls
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <select class="form-select" id="log-type">
+                            <option value="all">All Logs</option>
+                            <option value="server">Server Logs</option>
+                            <option value="aggregation">Aggregation Logs</option>
+                            <option value="distribution">Distribution Logs</option>
+                            <option value="node">Node Logs</option>
+                            <option value="error">Error Logs</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <select class="form-select" id="log-level">
+                            <option value="all">All Levels</option>
+                            <option value="debug">Debug</option>
+                            <option value="info">Info</option>
+                            <option value="warning">Warning</option>
+                            <option value="error">Error</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <input type="text" class="form-control" id="log-search" placeholder="Search logs...">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="btn-group w-100" role="group">
+                            <button class="btn btn-outline-primary" onclick="refreshLogs()">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                            <button class="btn btn-outline-success" onclick="exportLogs()">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="clearLogs()">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Total Logs</h6>
+                        <h4 class="mb-0" id="total-logs">{{ info.total_logs }}</h4>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-list fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Info Logs</h6>
+                        <h4 class="mb-0" id="info-logs">{{ info.info_logs }}</h4>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-info-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Warning Logs</h6>
+                        <h4 class="mb-0" id="warning-logs">{{ info.warning_logs }}</h4>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Error Logs</h6>
+                        <h4 class="mb-0" id="error-logs">{{ info.error_logs }}</h4>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-times-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Display -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-terminal me-2"></i>Log Output
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="auto-scroll" checked>
+                        <label class="form-check-label" for="auto-scroll">
+                            Auto-scroll
+                        </label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="show-timestamps" checked>
+                        <label class="form-check-label" for="show-timestamps">
+                            Show Timestamps
+                        </label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" id="show-source">
+                        <label class="form-check-label" for="show-source">
+                            Show Source
+                        </label>
+                    </div>
+                </div>
+                <div id="log-container" class="log-container">
+                    <!-- Dynamic logs -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Log Details Modal -->
+<div class="modal fade" id="logDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Log Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="logDetailsBody">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="copyLogDetails()">Copy</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let logInterval;
+let currentLogs = [];
+
+// Auto-refresh logs every 2 seconds
+setInterval(function() {
+    refreshLogs();
+}, 2000);
+
+function refreshLogs() {
+    const logType = $('#log-type').val();
+    const logLevel = $('#log-level').val();
+    const searchTerm = $('#log-search').val();
+    
+    $.get('/api/logs', {
+        type: logType,
+        level: logLevel,
+        search: searchTerm
+    }, function(data) {
+        if (data.success) {
+            currentLogs = data.logs;
+            updateLogDisplay(data.logs);
+            updateLogStatistics(data.statistics);
+        }
+    });
+}
+
+function updateLogDisplay(logs) {
+    const container = $('#log-container');
+    container.empty();
+    
+    logs.forEach(log => {
+        const logElement = createLogElement(log);
+        container.append(logElement);
+    });
+    
+    // Auto-scroll to bottom if enabled
+    if ($('#auto-scroll').is(':checked')) {
+        container.scrollTop(container[0].scrollHeight);
+    }
+}
+
+function createLogElement(log) {
+    const timestamp = $('#show-timestamps').is(':checked') ? 
+        `<span class="text-muted">[${log.timestamp}]</span> ` : '';
+    const source = $('#show-source').is(':checked') ? 
+        `<span class="badge bg-secondary">${log.source}</span> ` : '';
+    
+    const levelClass = getLevelClass(log.level);
+    const levelIcon = getLevelIcon(log.level);
+    
+    return `
+        <div class="log-entry log-${log.level}" onclick="showLogDetails('${log.id}')">
+            ${timestamp}${source}
+            <span class="badge ${levelClass}">${levelIcon} ${log.level.toUpperCase()}</span>
+            <span class="log-message">${log.message}</span>
+        </div>
+    `;
+}
+
+function getLevelClass(level) {
+    switch(level) {
+        case 'debug': return 'bg-secondary';
+        case 'info': return 'bg-primary';
+        case 'warning': return 'bg-warning';
+        case 'error': return 'bg-danger';
+        default: return 'bg-secondary';
+    }
+}
+
+function getLevelIcon(level) {
+    switch(level) {
+        case 'debug': return '<i class="fas fa-bug"></i>';
+        case 'info': return '<i class="fas fa-info-circle"></i>';
+        case 'warning': return '<i class="fas fa-exclamation-triangle"></i>';
+        case 'error': return '<i class="fas fa-times-circle"></i>';
+        default: return '<i class="fas fa-circle"></i>';
+    }
+}
+
+function updateLogStatistics(stats) {
+    $('#total-logs').text(stats.total);
+    $('#info-logs').text(stats.info);
+    $('#warning-logs').text(stats.warning);
+    $('#error-logs').text(stats.error);
+}
+
+function showLogDetails(logId) {
+    const log = currentLogs.find(l => l.id === logId);
+    if (!log) return;
+    
+    $('#logDetailsBody').html(`
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Basic Information</h6>
+                <p><strong>Timestamp:</strong> ${log.timestamp}</p>
+                <p><strong>Level:</strong> <span class="badge ${getLevelClass(log.level)}">${log.level.toUpperCase()}</span></p>
+                <p><strong>Source:</strong> ${log.source}</p>
+                <p><strong>Message:</strong> ${log.message}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Additional Details</h6>
+                <p><strong>Node ID:</strong> ${log.node_id || 'N/A'}</p>
+                <p><strong>Process ID:</strong> ${log.process_id || 'N/A'}</p>
+                <p><strong>Thread ID:</strong> ${log.thread_id || 'N/A'}</p>
+                <p><strong>Duration:</strong> ${log.duration || 'N/A'}</p>
+            </div>
+        </div>
+        ${log.details ? `
+        <div class="row mt-3">
+            <div class="col-12">
+                <h6>Details</h6>
+                <pre class="bg-light p-3">${JSON.stringify(log.details, null, 2)}</pre>
+            </div>
+        </div>
+        ` : ''}
+    `);
+    
+    $('#logDetailsModal').modal('show');
+}
+
+function copyLogDetails() {
+    const details = $('#logDetailsBody').text();
+    navigator.clipboard.writeText(details).then(() => {
+        showAlert('success', 'Log details copied to clipboard');
+    });
+}
+
+function exportLogs() {
+    const logType = $('#log-type').val();
+    const logLevel = $('#log-level').val();
+    const searchTerm = $('#log-search').val();
+    
+    const params = new URLSearchParams({
+        type: logType,
+        level: logLevel,
+        search: searchTerm,
+        format: 'json'
+    });
+    
+    window.open('/api/export_logs?' + params.toString(), '_blank');
+}
+
+function clearLogs() {
+    if (confirm('Are you sure you want to clear all logs? This action cannot be undone.')) {
+        $.post('/api/clear_logs', function(data) {
+            if (data.success) {
+                showAlert('success', data.message);
+                refreshLogs();
+            } else {
+                showAlert('danger', data.message);
+            }
+        });
+    }
+}
+
+// Filter controls
+$('#log-type, #log-level').on('change', function() {
+    refreshLogs();
+});
+
+$('#log-search').on('keyup', function() {
+    clearTimeout(this.searchTimeout);
+    this.searchTimeout = setTimeout(() => {
+        refreshLogs();
+    }, 500);
+});
+
+$('#show-timestamps, #show-source').on('change', function() {
+    updateLogDisplay(currentLogs);
+});
+
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('.container-fluid').prepend(alertHtml);
+}
+</script>
+{% endblock %}

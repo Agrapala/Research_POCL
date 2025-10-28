@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% block title %}Aggregation Management - PoCL Server{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-cogs me-2"></i>Aggregation Management
+        </h1>
+    </div>
+</div>
+
+<!-- Aggregation Controls -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-play me-2"></i>Aggregation Controls
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-success w-100" onclick="startAggregation()">
+                            <i class="fas fa-play me-2"></i>Start Aggregation
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-warning w-100" onclick="pauseAggregation()">
+                            <i class="fas fa-pause me-2"></i>Pause Aggregation
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-danger w-100" onclick="stopAggregation()">
+                            <i class="fas fa-stop me-2"></i>Stop Aggregation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aggregation Configuration -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cog me-2"></i>Aggregation Configuration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="aggregation-config">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="aggregation-method" class="form-label">Aggregation Method</label>
+                                <select class="form-select" id="aggregation-method" name="method">
+                                    <option value="fedavg">FedAvg (Federated Averaging)</option>
+                                    <option value="fedprox">FedProx</option>
+                                    <option value="scaffold">SCAFFOLD</option>
+                                    <option value="fednova">FedNova</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="min-nodes" class="form-label">Minimum Nodes Required</label>
+                                <input type="number" class="form-control" id="min-nodes" name="min_nodes" value="2" min="1" max="10">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="aggregation-rounds" class="form-label">Aggregation Rounds</label>
+                                <input type="number" class="form-control" id="aggregation-rounds" name="rounds" value="10" min="1" max="100">
+                            </div>
+                            <div class="mb-3">
+                                <label for="timeout" class="form-label">Node Timeout (seconds)</label>
+                                <input type="number" class="form-control" id="timeout" name="timeout" value="300" min="60" max="3600">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="learning-rate" class="form-label">Global Learning Rate</label>
+                                <input type="number" class="form-control" id="learning-rate" name="learning_rate" value="0.01" step="0.001" min="0.001" max="1">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="weight-decay" class="form-label">Weight Decay</label>
+                                <input type="number" class="form-control" id="weight-decay" name="weight_decay" value="0.0001" step="0.0001" min="0" max="0.01">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="model-selection" class="form-label">Model Selection Criteria</label>
+                        <select class="form-select" id="model-selection" name="model_selection">
+                            <option value="latest">Latest Models</option>
+                            <option value="best">Best Performing Models</option>
+                            <option value="all">All Available Models</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="validate-models" name="validate_models" checked>
+                            <label class="form-check-label" for="validate-models">
+                                Validate Models Before Aggregation
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="save-checkpoints" name="save_checkpoints" checked>
+                            <label class="form-check-label" for="save-checkpoints">
+                                Save Aggregation Checkpoints
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Save Configuration
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aggregation Progress -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Aggregation Progress
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-primary" id="current-round">0</h4>
+                            <p class="text-muted">Current Round</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-info" id="total-rounds">10</h4>
+                            <p class="text-muted">Total Rounds</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-success" id="models-aggregated">0</h4>
+                            <p class="text-muted">Models Aggregated</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-warning" id="global-accuracy">0.0000</h4>
+                            <p class="text-muted">Global Accuracy</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" id="progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small class="text-muted">Progress: <span id="progress-text">0%</span></small>
+                        <small class="text-muted">Status: <span id="aggregation-status">Idle</span></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Node Participation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>Node Participation
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Node ID</th>
+                                <th>Status</th>
+                                <th>Models Submitted</th>
+                                <th>Last Submission</th>
+                                <th>Performance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="node-participation-table">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aggregation Logs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Aggregation Logs
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="clearLogs()">
+                        <i class="fas fa-trash me-1"></i>Clear Logs
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="exportLogs()">
+                        <i class="fas fa-download me-1"></i>Export Logs
+                    </button>
+                </div>
+                <div id="aggregation-logs" class="log-container">
+                    <!-- Dynamic logs -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loading-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.loading-message {
+    margin-top: 1rem;
+    font-weight: 500;
+    color: #333;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let aggregationInterval;
+
+// Auto-refresh aggregation status
+setInterval(function() {
+    updateAggregationStatus();
+}, 2000);
+
+function updateAggregationStatus() {
+    $.get('/api/aggregation_status', function(data) {
+        $('#current-round').text(data.current_round || 0);
+        $('#total-rounds').text(data.total_rounds || 10);
+        $('#models-aggregated').text(data.models_aggregated || 0);
+        $('#global-accuracy').text((data.global_accuracy || 0).toFixed(4));
+        $('#aggregation-status').text(data.status || 'Idle');
+        
+        // Update progress bar
+        const progress = data.total_rounds > 0 ? (data.current_round / data.total_rounds) * 100 : 0;
+        $('#progress-bar').css('width', progress + '%');
+        $('#progress-text').text(Math.round(progress) + '%');
+        
+        // Update node participation table
+        updateNodeParticipation(data.node_participation || {});
+    });
+}
+
+function updateNodeParticipation(participation) {
+    const tbody = $('#node-participation-table');
+    tbody.empty();
+    
+    Object.keys(participation).forEach(nodeId => {
+        const node = participation[nodeId];
+        const row = `
+            <tr>
+                <td><i class="fas fa-server me-2"></i>${nodeId}</td>
+                <td>
+                    <span class="badge bg-${node.status === 'active' ? 'success' : 'warning'}">
+                        ${node.status}
+                    </span>
+                </td>
+                <td>${node.models_submitted || 0}</td>
+                <td>${node.last_submission || 'Never'}</td>
+                <td>${(node.performance || 0).toFixed(4)}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="viewNodeDetails('${nodeId}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning" onclick="resendRequest('${nodeId}')">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.append(row);
+    });
+}
+
+function startAggregation() {
+    showLoading('Starting aggregation...');
+    $.post('/api/start_aggregation')
+        .done(function(data) {
+            hideLoading();
+            if (data.success) {
+                showAlert('success', data.message);
+                updateAggregationStatus();
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .fail(function(xhr, status, error) {
+            hideLoading();
+            showAlert('danger', 'Failed to start aggregation: ' + error);
+        });
+}
+
+function pauseAggregation() {
+    showLoading('Pausing aggregation...');
+    $.post('/api/pause_aggregation')
+        .done(function(data) {
+            hideLoading();
+            if (data.success) {
+                showAlert('warning', data.message);
+                updateAggregationStatus();
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .fail(function(xhr, status, error) {
+            hideLoading();
+            showAlert('danger', 'Failed to pause aggregation: ' + error);
+        });
+}
+
+function stopAggregation() {
+    if (confirm('Are you sure you want to stop the aggregation process?')) {
+        showLoading('Stopping aggregation...');
+        $.post('/api/stop_aggregation')
+            .done(function(data) {
+                hideLoading();
+                if (data.success) {
+                    showAlert('info', data.message);
+                    updateAggregationStatus();
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .fail(function(xhr, status, error) {
+                hideLoading();
+                showAlert('danger', 'Failed to stop aggregation: ' + error);
+            });
+    }
+}
+
+function viewNodeDetails(nodeId) {
+    $.get('/api/node_details/' + nodeId, function(data) {
+        if (data.success) {
+            const details = data.details;
+            const modal = `
+                <div class="modal fade" id="nodeDetailsModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Node Details: ${nodeId}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p><strong>Status:</strong> ${details.status}</p>
+                                <p><strong>Models Submitted:</strong> ${details.models_submitted}</p>
+                                <p><strong>Last Submission:</strong> ${details.last_submission}</p>
+                                <p><strong>Performance:</strong> ${details.performance}</p>
+                                <p><strong>Connection Time:</strong> ${details.connection_time}</p>
+                                <p><strong>IP Address:</strong> ${details.ip_address}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            $('body').append(modal);
+            $('#nodeDetailsModal').modal('show');
+        }
+    });
+}
+
+function resendRequest(nodeId) {
+    $.post('/api/resend_request/' + nodeId, function(data) {
+        if (data.success) {
+            showAlert('info', data.message);
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+}
+
+function clearLogs() {
+    if (confirm('Are you sure you want to clear all aggregation logs?')) {
+        $.post('/api/clear_aggregation_logs', function(data) {
+            if (data.success) {
+                $('#aggregation-logs').empty();
+                showAlert('success', data.message);
+            } else {
+                showAlert('danger', data.message);
+            }
+        });
+    }
+}
+
+function exportLogs() {
+    window.open('/api/export_aggregation_logs', '_blank');
+}
+
+// Save aggregation configuration
+$('#aggregation-config').on('submit', function(e) {
+    e.preventDefault();
+    const formData = $(this).serialize();
+    
+    $.post('/api/save_aggregation_config', formData, function(data) {
+        if (data.success) {
+            showAlert('success', data.message);
+        } else {
+            showAlert('danger', data.message);
+        }
+    });
+});
+
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('.container-fluid').prepend(alertHtml);
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+        $('.alert').fadeOut();
+    }, 5000);
+}
+
+function showLoading(message) {
+    const loadingHtml = `
+        <div class="loading-overlay">
+            <div class="loading-content">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="loading-message">${message}</div>
+            </div>
+        </div>
+    `;
+    $('body').append(loadingHtml);
+}
+
+function hideLoading() {
+    $('.loading-overlay').remove();
+}
+</script>
+{% endblock %}

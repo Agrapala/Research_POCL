@@ -1,0 +1,532 @@
+{% extends "base.html" %}
+
+{% block title %}⚙️ AI Configuration - PoCL Neural Network Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex align-items-center mb-4">
+            <div class="me-3">
+                <i class="fas fa-cog fa-3x text-primary"></i>
+            </div>
+            <div>
+                <h1 class="mb-1">
+                    <span class="text-gradient">AI Configuration Center</span>
+                </h1>
+                <p class="text-muted mb-0">
+                    <i class="fas fa-brain me-1"></i>
+                    Manage Blockchain & Neural Network Settings
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Configuration Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card neural-network">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Configuration Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="status-indicator" id="config-status-indicator"></div>
+                            <h6 class="mt-2" id="config-status-text">Loading...</h6>
+                            <small class="text-muted">Configuration Status</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-primary" id="validation-errors">0</h4>
+                            <small class="text-muted">Validation Errors</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-warning" id="validation-warnings">0</h4>
+                            <small class="text-muted">Warnings</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <button class="btn btn-outline-primary" onclick="validateConfiguration()">
+                                <i class="fas fa-check-circle me-1"></i>Validate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Configuration Tabs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card neural-network">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="config-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="blockchain-tab" data-bs-toggle="tab" data-bs-target="#blockchain-config" type="button" role="tab">
+                            <i class="fas fa-link me-1"></i>Blockchain Settings
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="aggregation-tab" data-bs-toggle="tab" data-bs-target="#aggregation-config" type="button" role="tab">
+                            <i class="fas fa-brain me-1"></i>Neural Aggregation
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="system-tab" data-bs-toggle="tab" data-bs-target="#system-config" type="button" role="tab">
+                            <i class="fas fa-server me-1"></i>System Settings
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="config-tab-content">
+                    <!-- Blockchain Configuration -->
+                    <div class="tab-pane fade show active" id="blockchain-config" role="tabpanel">
+                        <form id="blockchain-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="network" class="form-label">Network</label>
+                                        <select class="form-select" id="network" name="network">
+                                            <option value="sepolia">Sepolia Testnet</option>
+                                            <option value="mainnet">Ethereum Mainnet</option>
+                                            <option value="polygon">Polygon</option>
+                                            <option value="bsc">Binance Smart Chain</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contract-address" class="form-label">Contract Address</label>
+                                        <input type="text" class="form-control" id="contract-address" name="contract_address" placeholder="0x...">
+                                        <div class="form-text">Smart contract address for PoCL</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="validator-address" class="form-label">Validator Address</label>
+                                        <input type="text" class="form-control" id="validator-address" name="validator_address" placeholder="0x...">
+                                        <div class="form-text">Your validator wallet address</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="validator-private-key" class="form-label">Validator Private Key</label>
+                                        <input type="password" class="form-control" id="validator-private-key" name="validator_private_key" placeholder="0x...">
+                                        <div class="form-text">⚠️ Keep this secure and private</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="erc20-address" class="form-label">ERC-20 Token Address</label>
+                                        <input type="text" class="form-control" id="erc20-address" name="erc20_address" placeholder="0x...">
+                                        <div class="form-text">Token contract for rewards</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="token-reward-amount" class="form-label">Token Reward Amount</label>
+                                        <input type="number" class="form-control" id="token-reward-amount" name="token_reward_amount" placeholder="10000000000000000000">
+                                        <div class="form-text">Reward amount in wei (18 decimals)</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="gas-limit" class="form-label">Gas Limit</label>
+                                        <input type="number" class="form-control" id="gas-limit" name="gas_limit" placeholder="900000">
+                                        <div class="form-text">Maximum gas for transactions</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="web3-providers" class="form-label">Web3 Providers</label>
+                                        <textarea class="form-control" id="web3-providers" name="web3_providers" rows="3" placeholder="https://..."></textarea>
+                                        <div class="form-text">One provider URL per line</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Save Blockchain Configuration
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info ms-2" onclick="testBlockchainConnection()">
+                                        <i class="fas fa-network-wired me-1"></i>Test Connection
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Aggregation Configuration -->
+                    <div class="tab-pane fade" id="aggregation-config" role="tabpanel">
+                        <form id="aggregation-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="accuracy-threshold" class="form-label">Accuracy Threshold</label>
+                                        <input type="number" class="form-control" id="accuracy-threshold" name="accuracy_threshold" step="0.01" min="0" max="1" placeholder="0.5">
+                                        <div class="form-text">Minimum accuracy for model acceptance</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="model-filename" class="form-label">Model Filename</label>
+                                        <input type="text" class="form-control" id="model-filename" name="model_filename" placeholder="model_best.h5">
+                                        <div class="form-text">Default model file name</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="metadata-filename" class="form-label">Metadata Filename</label>
+                                        <input type="text" class="form-control" id="metadata-filename" name="metadata_filename" placeholder="metadata.json">
+                                        <div class="form-text">Metadata file name</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="node-dirs" class="form-label">Node Directories</label>
+                                        <textarea class="form-control" id="node-dirs" name="node_dirs" rows="4" placeholder="../nodeA"></textarea>
+                                        <div class="form-text">One directory path per line</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="submit-without-rewards" name="submit_without_rewards">
+                                            <label class="form-check-label" for="submit-without-rewards">
+                                                Submit without rewards
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>Save Aggregation Configuration
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- System Configuration -->
+                    <div class="tab-pane fade" id="system-config" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Configuration Management</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-primary" onclick="exportConfiguration()">
+                                        <i class="fas fa-download me-1"></i>Export Configuration
+                                    </button>
+                                    <button class="btn btn-outline-success" onclick="importConfiguration()">
+                                        <i class="fas fa-upload me-1"></i>Import Configuration
+                                    </button>
+                                    <button class="btn btn-outline-warning" onclick="resetConfiguration()">
+                                        <i class="fas fa-undo me-1"></i>Reset to Defaults
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Configuration Info</h6>
+                                <div class="mb-2">
+                                    <strong>Last Updated:</strong> <span id="last-updated">Loading...</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Version:</strong> <span id="config-version">Loading...</span>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Auto Save:</strong> <span id="auto-save">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import/Export Modal -->
+<div class="modal fade" id="importExportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-title">Configuration</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="config-json" class="form-label">Configuration JSON</label>
+                    <textarea class="form-control" id="config-json" rows="15" placeholder="Paste configuration JSON here..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modal-action-btn">Action</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentConfig = {};
+
+// Load configuration on page load
+$(document).ready(function() {
+    loadConfiguration();
+    validateConfiguration();
+});
+
+function loadConfiguration() {
+    $.get('/api/config')
+        .done(function(data) {
+            if (data.success) {
+                currentConfig = data.config;
+                populateForms(data.config);
+                updateConfigInfo(data.config);
+            } else {
+                showAlert('danger', 'Failed to load configuration: ' + data.message);
+            }
+        })
+        .fail(function() {
+            showAlert('danger', 'Failed to load configuration');
+        });
+}
+
+function populateForms(config) {
+    // Populate blockchain form
+    const blockchain = config.blockchain || {};
+    $('#network').val(blockchain.network || 'sepolia');
+    $('#contract-address').val(blockchain.contract_address || '');
+    $('#validator-address').val(blockchain.validator_address || '');
+    $('#validator-private-key').val(blockchain.validator_private_key || '');
+    $('#erc20-address').val(blockchain.erc20_address || '');
+    $('#token-reward-amount').val(blockchain.token_reward_amount || '');
+    $('#gas-limit').val(blockchain.gas_limit || '');
+    $('#web3-providers').val((blockchain.web3_providers || []).join('\n'));
+
+    // Populate aggregation form
+    const aggregation = config.aggregation || {};
+    $('#accuracy-threshold').val(aggregation.accuracy_threshold || '');
+    $('#model-filename').val(aggregation.model_filename || '');
+    $('#metadata-filename').val(aggregation.metadata_filename || '');
+    $('#node-dirs').val((aggregation.node_dirs || []).join('\n'));
+    $('#submit-without-rewards').prop('checked', aggregation.submit_without_rewards || false);
+}
+
+function updateConfigInfo(config) {
+    const system = config.system || {};
+    $('#last-updated').text(system.last_updated || 'Never');
+    $('#config-version').text(system.version || 'Unknown');
+    $('#auto-save').text(system.auto_save ? 'Enabled' : 'Disabled');
+}
+
+function validateConfiguration() {
+    $.post('/api/config/validate')
+        .done(function(data) {
+            if (data.success) {
+                const validation = data.validation;
+                updateValidationStatus(validation);
+            }
+        })
+        .fail(function() {
+            showAlert('danger', 'Failed to validate configuration');
+        });
+}
+
+function updateValidationStatus(validation) {
+    const statusIndicator = $('#config-status-indicator');
+    const statusText = $('#config-status-text');
+    
+    if (validation.valid) {
+        statusIndicator.removeClass('offline warning').addClass('online');
+        statusText.text('Valid');
+    } else {
+        statusIndicator.removeClass('online warning').addClass('offline');
+        statusText.text('Invalid');
+    }
+    
+    $('#validation-errors').text(validation.errors.length);
+    $('#validation-warnings').text(validation.warnings.length);
+    
+    if (validation.errors.length > 0) {
+        showAlert('danger', 'Configuration has errors: ' + validation.errors.join(', '));
+    }
+    if (validation.warnings.length > 0) {
+        showAlert('warning', 'Configuration has warnings: ' + validation.warnings.join(', '));
+    }
+}
+
+// Blockchain form submission
+$('#blockchain-form').on('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        network: $('#network').val(),
+        contract_address: $('#contract-address').val(),
+        validator_address: $('#validator-address').val(),
+        validator_private_key: $('#validator-private-key').val(),
+        erc20_address: $('#erc20-address').val(),
+        token_reward_amount: $('#token-reward-amount').val(),
+        gas_limit: parseInt($('#gas-limit').val()) || 900000,
+        web3_providers: $('#web3-providers').val().split('\n').filter(p => p.trim())
+    };
+    
+    $.post('/api/config/blockchain', JSON.stringify(formData), 'json')
+        .done(function(data) {
+            if (data.success) {
+                showAlert('success', data.message);
+                validateConfiguration();
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .fail(function() {
+            showAlert('danger', 'Failed to update blockchain configuration');
+        });
+});
+
+// Aggregation form submission
+$('#aggregation-form').on('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        accuracy_threshold: parseFloat($('#accuracy-threshold').val()) || 0.5,
+        model_filename: $('#model-filename').val(),
+        metadata_filename: $('#metadata-filename').val(),
+        node_dirs: $('#node-dirs').val().split('\n').filter(d => d.trim()),
+        submit_without_rewards: $('#submit-without-rewards').is(':checked')
+    };
+    
+    $.post('/api/config/aggregation', JSON.stringify(formData), 'json')
+        .done(function(data) {
+            if (data.success) {
+                showAlert('success', data.message);
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .fail(function() {
+            showAlert('danger', 'Failed to update aggregation configuration');
+        });
+});
+
+function testBlockchainConnection() {
+    showLoading('Testing blockchain connection...');
+    
+    $.post('/api/config/test_connection')
+        .done(function(data) {
+            hideLoading();
+            if (data.success) {
+                showAlert('success', data.message);
+                if (data.connected_providers.length > 0) {
+                    showAlert('info', 'Connected providers: ' + data.connected_providers.join(', '));
+                }
+                if (data.failed_providers.length > 0) {
+                    showAlert('warning', 'Failed providers: ' + data.failed_providers.join(', '));
+                }
+            } else {
+                showAlert('danger', data.message);
+            }
+        })
+        .fail(function() {
+            hideLoading();
+            showAlert('danger', 'Failed to test connection');
+        });
+}
+
+function exportConfiguration() {
+    $('#modal-title').text('Export Configuration');
+    $('#modal-action-btn').text('Download').off('click').on('click', function() {
+        $.get('/api/config/export')
+            .done(function(data) {
+                if (data.success) {
+                    $('#config-json').val(data.config);
+                    downloadJSON(data.config, 'pocl_config.json');
+                    $('#importExportModal').modal('hide');
+                } else {
+                    showAlert('danger', data.message);
+                }
+            });
+    });
+    $('#importExportModal').modal('show');
+}
+
+function importConfiguration() {
+    $('#modal-title').text('Import Configuration');
+    $('#modal-action-btn').text('Import').off('click').on('click', function() {
+        const configJson = $('#config-json').val();
+        if (!configJson.trim()) {
+            showAlert('warning', 'Please enter configuration JSON');
+            return;
+        }
+        
+        $.post('/api/config/import', JSON.stringify({config: configJson}), 'json')
+            .done(function(data) {
+                if (data.success) {
+                    showAlert('success', data.message);
+                    loadConfiguration();
+                    $('#importExportModal').modal('hide');
+                } else {
+                    showAlert('danger', data.message);
+                }
+            });
+    });
+    $('#importExportModal').modal('show');
+}
+
+function resetConfiguration() {
+    if (confirm('Are you sure you want to reset all configuration to defaults? This cannot be undone.')) {
+        $.post('/api/config/reset')
+            .done(function(data) {
+                if (data.success) {
+                    showAlert('success', data.message);
+                    loadConfiguration();
+                } else {
+                    showAlert('danger', data.message);
+                }
+            });
+    }
+}
+
+function downloadJSON(jsonString, filename) {
+    const blob = new Blob([jsonString], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('.container-fluid').prepend(alertHtml);
+    
+    setTimeout(() => {
+        $('.alert').fadeOut();
+    }, 5000);
+}
+
+function showLoading(message) {
+    const loadingHtml = `
+        <div class="loading-overlay">
+            <div class="loading-content">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="loading-message">${message}</div>
+            </div>
+        </div>
+    `;
+    $('body').append(loadingHtml);
+}
+
+function hideLoading() {
+    $('.loading-overlay').remove();
+}
+</script>
+{% endblock %}

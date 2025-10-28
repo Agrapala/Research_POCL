@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Node Monitoring - PoCL Server{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-network-wired me-2"></i>Node Monitoring
+        </h1>
+    </div>
+</div>
+
+<!-- Node Status Overview -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>System Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-primary" id="total-nodes">{{ info.total_nodes }}</h4>
+                            <p class="text-muted">Total Nodes</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-success" id="active-nodes">{{ info.active_nodes }}</h4>
+                            <p class="text-muted">Active Nodes</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-info" id="server-status">{{ info.server_status }}</h4>
+                            <p class="text-muted">Server Status</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h4 class="text-warning" id="aggregation-status">{{ info.aggregation_status }}</h4>
+                            <p class="text-muted">Aggregation Status</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Node Cards -->
+<div class="row mb-4">
+    {% for node_id, node_info in info.connected_nodes.items() %}
+    <div class="col-md-6 col-lg-3 mb-3">
+        <div class="card" id="node-card-{{ node_id }}">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                    <i class="fas fa-server me-1"></i>{{ node_id }}
+                </h6>
+                <span class="badge status-badge bg-{{ 'success' if node_info.status == 'connected' else 'danger' }}">
+                    {{ node_info.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <small class="text-muted">Last Seen</small>
+                        <p class="mb-1 last-seen">
+                            {% if node_info.last_seen %}
+                                {{ node_info.last_seen }}
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Models</small>
+                        <p class="mb-1 models-count">{{ node_info.models_received }}</p>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <button class="btn btn-sm btn-outline-primary" onclick="pingNode('{{ node_id }}')">
+                        <i class="fas fa-wifi"></i> Ping
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning" onclick="disconnectNode('{{ node_id }}')">
+                        <i class="fas fa-unlink"></i> Disconnect
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Connection Test -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-plug me-2"></i>Connection Test
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <button class="btn btn-primary" onclick="testAllConnections()">
+                            <i class="fas fa-network-wired me-2"></i>Test All Connections
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-success" onclick="refreshNodeStatus()">
+                            <i class="fas fa-sync me-2"></i>Refresh Status
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Network Statistics -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Network Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Node ID</th>
+                                <th>Status</th>
+                                <th>Last Seen</th>
+                                <th>Models Received</th>
+                                <th>Response Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="network-stats-table">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh node status
+setInterval(function() {
+    updateNodeStatus();
+}, 3000);
+
+function updateNodeStatus() {
+    $.get('/api/node_status', function(data) {
+        updateNodeStatusDisplay(data);
+    });
+}
+
+function updateNodeStatusDisplay(data) {
+    // Update node cards
+    Object.keys(data.nodes || {}).forEach(nodeId => {
+        const node = data.nodes[nodeId];
+        updateNodeCard(nodeId, node);
+    });
+    
+    // Update network stats table
+    updateNetworkStatsTable(data.nodes || {});
+}
+
+function updateNodeCard(nodeId, node) {
+    const card = $(`#node-card-${nodeId}`);
+    if (card.length === 0) return;
+    
+    // Update status badge
+    const statusBadge = card.find('.status-badge');
+    statusBadge.removeClass('bg-success bg-warning bg-danger bg-secondary');
+    
+    switch(node.status) {
+        case 'connected':
+            statusBadge.addClass('bg-success');
+            break;
+        case 'disconnected':
+            statusBadge.addClass('bg-danger');
+            break;
+        case 'connecting':
+            statusBadge.addClass('bg-warning');
+            break;
+        default:
+            statusBadge.addClass('bg-secondary');
+    }
+    
+    statusBadge.text(node.status.charAt(0).toUpperCase() + node.status.slice(1));
+    
+    // Update last seen
+    card.find('.last-seen').text(node.last_seen ? 
+        new Date(node.last_seen).toLocaleString() : 'Never');
+    
+    // Update models count
+    card.find('.models-count').text(node.models_received || 0);
+}
+
+function updateNetworkStatsTable(nodes) {
+    const tbody = $('#network-stats-table');
+    tbody.empty();
+    
+    Object.keys(nodes).forEach(nodeId => {
+        const node = nodes[nodeId];
+        const row = `
+            <tr>
+                <td><i class="fas fa-server me-2"></i>${nodeId}</td>
+                <td>
+                    <span class="badge bg-${node.status === 'connected' ? 'success' : 'danger'}">
+                        ${node.status}
+                    </span>
+                </td>
+                <td>${node.last_seen ? new Date(node.last_seen).toLocaleString() : 'Never'}</td>
+                <td>${node.models_received || 0}</td>
+                <td>${node.response_time || 'N/A'}ms</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="pingNode('${nodeId}')">
+                        <i class="fas fa-wifi"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-warning" onclick="disconnectNode('${nodeId}')">
+                        <i class="fas fa-unlink"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        tbody.append(row);
+    });
+}
+
+function testAllConnections() {
+    showLoading('Testing all connections...');
+    
+    const nodeIds = Object.keys({{ info.connected_nodes | tojson }});
+    let completed = 0;
+    let successCount = 0;
+    
+    nodeIds.forEach(nodeId => {
+        $.get('/api/ping_node/' + nodeId)
+            .done(function(data) {
+                if (data.success && data.connected) {
+                    successCount++;
+                }
+            })
+            .always(function() {
+                completed++;
+                if (completed === nodeIds.length) {
+                    hideLoading();
+                    showAlert('info', `Connection test completed: ${successCount}/${nodeIds.length} nodes connected`);
+                    updateNodeStatus();
+                }
+            });
+    });
+}
+
+function refreshNodeStatus() {
+    showLoading('Refreshing node status...');
+    updateNodeStatus();
+    setTimeout(() => {
+        hideLoading();
+        showAlert('success', 'Node status refreshed');
+    }, 1000);
+}
+
+function pingNode(nodeId) {
+    $.get('/api/ping_node/' + nodeId)
+        .done(function(data) {
+            if (data.success) {
+                showAlert(data.connected ? 'success' : 'warning', data.message);
+                updateNodeStatus();
+            } else {
+                showAlert('danger', 'Ping failed');
+            }
+        })
+        .fail(function() {
+            showAlert('danger', 'Ping failed');
+        });
+}
+
+function disconnectNode(nodeId) {
+    if (confirm(`Are you sure you want to disconnect ${nodeId}?`)) {
+        $.post('/api/disconnect_node/' + nodeId)
+            .done(function(data) {
+                if (data.success) {
+                    showAlert('warning', data.message);
+                    updateNodeStatus();
+                } else {
+                    showAlert('danger', data.message);
+                }
+            })
+            .fail(function() {
+                showAlert('danger', 'Failed to disconnect node');
+            });
+    }
+}
+
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    $('.container-fluid').prepend(alertHtml);
+}
+
+function showLoading(message) {
+    const loadingHtml = `
+        <div class="loading-overlay">
+            <div class="loading-content">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="loading-message">${message}</div>
+            </div>
+        </div>
+    `;
+    $('body').append(loadingHtml);
+}
+
+function hideLoading() {
+    $('.loading-overlay').remove();
+}
+</script>
+{% endblock %}
